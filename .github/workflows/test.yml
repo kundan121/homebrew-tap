@@ -22,17 +22,11 @@ jobs:
       - uses: actions/checkout@v5
       - name: Set up Homebrew
         uses: Homebrew/actions/setup-homebrew@main
-      - name: Put this checkout in place as the tap
-        run: |
-          tap="$(brew --repository)/Library/Taps/kundan121/homebrew-tap"
-          rm -rf "$tap"
-          mkdir -p "$(dirname "$tap")"
-          cp -R "$GITHUB_WORKSPACE" "$tap"
+      # setup-homebrew already links this checkout in as the kundan121/tap tap.
       - name: Audit, install and test
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
         run: |
-          brew trust kundan121/tap || true
           brew audit --strict --online kundan121/tap/minutelint
           brew install kundan121/tap/minutelint
           brew test kundan121/tap/minutelint
