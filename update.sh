@@ -1,7 +1,7 @@
 #!/bin/sh
 # Rewrite Formula/minutelint.rb for a release, using its checksums.txt.
 # Usage, from the repo root:
-#   docker run --rm -v "$PWD:/src" -w /src curlimages/curl sh update.sh 0.1.1
+#   docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/src" -w /src curlimages/curl sh update.sh 0.1.1
 set -eu
 
 version="${1:?usage: update.sh <version>, for example 0.1.1}"
