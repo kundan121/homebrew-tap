@@ -1,0 +1,33 @@
+name: test
+on:
+  push:
+    branches: [main]
+    paths: ['Formula/**', '.github/workflows/test.yml']
+  pull_request:
+    paths: ['Formula/**', '.github/workflows/test.yml']
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+      # setup-homebrew already links this checkout in as the kundan121/tap tap.
+      - name: Audit, install and test
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          brew audit --strict --online kundan121/tap/minutelint
+          brew install kundan121/tap/minutelint
+          brew test kundan121/tap/minutelint
+          minutelint --version
